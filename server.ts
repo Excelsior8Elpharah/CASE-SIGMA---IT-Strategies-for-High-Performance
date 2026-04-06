@@ -34,12 +34,34 @@ async function startServer() {
         { name: 'Serviços SP', city: 'São Paulo' },
         { name: 'Operações RJ', city: 'Rio de Janeiro' },
       ];
+      const fixedUserId = 'fixed-user-id';
+      const fixedUserEmail = 'a@a';
+      const fixedUserPasswordHash = await bcrypt.hash('1', 10);
+
       for (const c of companies) {
         const company = await prisma.company.upsert({
           where: { id: c.name },
           update: {},
           create: { id: c.name, name: c.name, city: c.city },
         });
+
+        if (c.name === 'Serviços SP') {
+          await prisma.user.upsert({
+            where: { email: fixedUserEmail },
+            update: {
+              password: fixedUserPasswordHash,
+              role: 'funcionario',
+              companyId: company.id,
+            },
+            create: {
+              id: fixedUserId,
+              email: fixedUserEmail,
+              password: fixedUserPasswordHash,
+              role: 'funcionario',
+              companyId: company.id,
+            },
+          });
+        }
 
         // Default KPIs
         const defaultKpis = [
