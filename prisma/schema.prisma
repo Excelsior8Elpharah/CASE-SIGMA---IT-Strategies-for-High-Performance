@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Company {
+  id             String          @id @default(cuid())
+  name           String
+  city           String
+  dashboardItems DashboardItem[]
+  incidents      Incident[]
+  kpis           Kpi[]
+  sidebarItems   SidebarItem[]
+  users          User[]
+}
+
+model DashboardItem {
+  id        String   @id @default(cuid())
+  type      String
+  label     String
+  order     Int      @default(0)
+  companyId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  company   Company  @relation(fields: [companyId], references: [id])
+}
+
+model SidebarItem {
+  id        String   @id @default(cuid())
+  sidebarId String
+  type      String
+  content   String
+  position  Int
+  companyId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  company   Company? @relation(fields: [companyId], references: [id])
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  password  String
+  role      String
+  companyId String
+  incidents Incident[]
+  company   Company    @relation(fields: [companyId], references: [id])
+}
+
+model Incident {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  status      String   @default("aberto")
+  companyId   String
+  userId      String?
+  createdAt   DateTime @default(now())
+  user        User?    @relation(fields: [userId], references: [id])
+  company     Company  @relation(fields: [companyId], references: [id])
+}
+
+model Kpi {
+  id        String   @id @default(cuid())
+  name      String
+  value     Float
+  target    Float
+  companyId String
+  updatedAt DateTime @updatedAt
+  company   Company  @relation(fields: [companyId], references: [id])
+}

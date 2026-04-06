@@ -1,0 +1,5 @@
+{
+  "name": "CASE SIGMA - IT Strategies for High Performance",
+  "description": "Plano estratégico de TI com backend Node.js, Prisma, Socket.io e multi-tenancy para 2 empresas.",
+  "requestFramePermissions": []
+}
